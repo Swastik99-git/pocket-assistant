@@ -4,6 +4,7 @@
 import express from "express";
 import { conversationsRouter } from "./routes/conversations.routes.js";
 import { usageRouter } from "./routes/usage.routes.js";
+import { optionsRouter } from "./routes/options.routes.js";
 import { requireClientId } from "./middleware/clientId.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -15,6 +16,7 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api/options", optionsRouter);
 app.use("/api/conversations", requireClientId, conversationsRouter);
 app.use("/api/usage", requireClientId, usageRouter);
 

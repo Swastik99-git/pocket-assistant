@@ -1,7 +1,14 @@
 import { Router } from "express";
 import { Conversation } from "../models/Conversation.js";
 import { Message } from "../models/Message.js";
-import { idParamSchema, sendMessageSchema } from "../schemas/conversation.schema.js";
+import {
+  idParamSchema,
+  createConversationSchema,
+  updateConversationSchema,
+  sendMessageSchema,
+} from "../schemas/conversation.schema.js";
+import { findModel } from "../config/models.js";
+import { PERSONAS, DEFAULT_PERSONA } from "../config/personas.js";
 import { buildContext } from "../services/context.service.js";
 import { streamReply } from "../services/llm.service.js";
 import { costForReply } from "../services/cost.service.js";
@@ -23,15 +30,26 @@ async function findOwnedConversation(req) {
 conversationsRouter.get("/", async (req, res) => {
   const conversations = await Conversation.find({ clientId: req.clientId })
     .sort({ updatedAt: -1 })
-    .select("title updatedAt")
+    .select("title persona modelId updatedAt")
     .lean();
   res.json(conversations);
 });
 
 // POST /api/conversations → create an empty conversation
+// Body (optional): { persona: "tutor", modelId: "default:llama3.2:3b" }
 conversationsRouter.post("/", async (req, res) => {
-  const conversation = await Conversation.create({ clientId: req.clientId });
+  const { persona, modelId } = createConversationSchema.parse(req.body ?? {});
+  const conversation = await Conversation.create({ clientId: req.clientId, persona, modelId });
   res.status(201).json(conversation);
+});
+
+// PATCH /api/conversations/:id → switch the model (to compare models mid-chat)
+conversationsRouter.patch("/:id", async (req, res) => {
+  const conversation = await findOwnedConversation(req);
+  const { modelId } = updateConversationSchema.parse(req.body);
+  conversation.modelId = modelId;
+  await conversation.save();
+  res.json(conversation);
 });
 
 // GET /api/conversations/:id → the conversation with all its messages
@@ -55,6 +73,13 @@ conversationsRouter.post("/:id/messages", async (req, res) => {
   const conversation = await findOwnedConversation(req);
   const { content } = sendMessageSchema.parse(req.body);
 
+  const model = findModel(conversation.modelId);
+  if (!model) {
+    // e.g. the chat used Groq, but GROQ_API_KEY was removed from .env
+    throw new HttpError(400, "This chat's model is no longer available. Pick another model.");
+  }
+  const persona = PERSONAS[conversation.persona] ?? PERSONAS[DEFAULT_PERSONA];
+
   // History comes from OUR database, not from the browser,
   // so a user can't fake earlier "assistant" messages.
   // Sort by _id, not createdAt: two messages saved together can share the same
@@ -73,6 +98,8 @@ conversationsRouter.post("/:id/messages", async (req, res) => {
   let sse = null;
   try {
     const result = await streamReply(context, {
+      model,
+      persona,
       signal: controller.signal,
       onStart: () => (sse = startSSE(res)),
       onDelta: (text) => sse.send("delta", { text }),

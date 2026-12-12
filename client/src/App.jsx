@@ -1,19 +1,36 @@
 import { useState } from "react";
 import { useConversations } from "./hooks/useConversations.js";
+import { useOptions } from "./hooks/useOptions.js";
 import { useChat } from "./hooks/useChat.js";
 import Sidebar from "./components/Sidebar.jsx";
 import ChatWindow from "./components/ChatWindow.jsx";
 import UsagePanel from "./components/UsagePanel.jsx";
+import ChatSettings from "./components/ChatSettings.jsx";
 import { formatUsd, sumUsage } from "./utils/format.js";
 
 export default function App() {
-  const { conversations, error: listError, refresh, create, remove } = useConversations();
+  const { conversations, error: listError, refresh, create, update, remove } = useConversations();
+  const { options, error: optionsError } = useOptions();
   const [activeId, setActiveId] = useState(null);
   const [view, setView] = useState("chat"); // "chat" | "usage"
+  const [draft, setDraft] = useState({}); // persona/model picked for the NEXT new chat
+
+  const active = conversations.find((c) => c._id === activeId);
+  const settings = active
+    ? { persona: active.persona, modelId: active.modelId }
+    : {
+        persona: draft.persona ?? options?.defaults.persona,
+        modelId: draft.modelId ?? options?.defaults.modelId,
+      };
+
+  async function changeSettings(changes) {
+    if (!active) return setDraft((d) => ({ ...d, ...changes })); // not created yet
+    if (changes.modelId) await update(active._id, { modelId: changes.modelId }).catch((err) => alert(err.message));
+  }
 
   const chat = useChat(activeId, {
-    // First message with no chat selected: create one, then select it.
-    createConversation: create,
+    // First message with no chat selected: create one (with the picked settings), then select it.
+    createConversation: () => create(settings),
     onCreated: setActiveId,
     onSaved: refresh, // the title and order may have changed
   });
@@ -57,15 +74,26 @@ export default function App() {
           {view === "usage" ? (
             <UsagePanel />
           ) : (
+          <div className="flex h-full flex-col">
+          <ChatSettings
+            options={options}
+            persona={settings.persona}
+            modelId={settings.modelId}
+            personaLocked={Boolean(active)}
+            onChange={changeSettings}
+          />
+          <div className="min-h-0 flex-1">
           <ChatWindow
             messages={chat.messages}
             isStreaming={chat.isStreaming}
-            error={chat.error}
+            error={chat.error ?? optionsError}
             onSend={chat.send}
             onStop={chat.stop}
             disabled={chat.isLoading}
-            emptyText={chat.isLoading ? "Loading…" : "Say hello to start a new chat."}
+            emptyText={chat.isLoading ? "Loading…" : "Pick a persona and model above, then say hello."}
           />
+          </div>
+          </div>
           )}
         </main>
       </div>

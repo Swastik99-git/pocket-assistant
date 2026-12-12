@@ -16,7 +16,7 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 - [x] **Milestone 4:** streaming replies (SSE) to a React + Tailwind chat UI with a Stop button
 - [x] **Milestone 5:** conversations saved in MongoDB; sidebar; history trimmed to fit the context window
 - [x] **Milestone 6:** token and cost meter: cost per reply, per chat, and a usage dashboard (MongoDB aggregation)
-- [ ] Milestone 7: personas and model picker
+- [x] **Milestone 7:** personas (server-side system prompts + temperature) and a model picker (local Ollama, plus Groq/Gemini free tiers when a key is set)
 - [ ] Milestone 8: hardening, tests, deployment
 
 ## Run it locally
@@ -28,6 +28,7 @@ You need Node.js 20+, [Ollama](https://ollama.com) and MongoDB (local Community 
    cd server
    npm install
    cp .env.example .env   # works as-is for Ollama + local MongoDB
+                          # optional: add a free GROQ_API_KEY to compare a 70B cloud model
    npm run dev            # http://localhost:5000
    ```
 3. Start the client (second terminal):
@@ -43,8 +44,10 @@ Every `/api/conversations` request needs an `X-Client-Id` header (a UUID the bro
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/health` | | `{ "status": "ok" }` |
+| GET | `/api/options` | | available `models`, `personas` and `defaults` (no header needed) |
 | GET | `/api/conversations` | | `[{ _id, title, updatedAt }]` |
-| POST | `/api/conversations` | | the new conversation (`201`) |
+| POST | `/api/conversations` | `{ "persona"?, "modelId"? }` | the new conversation (`201`) |
+| PATCH | `/api/conversations/:id` | `{ "modelId" }` | the updated conversation |
 | GET | `/api/conversations/:id` | | conversation + `messages` |
 | DELETE | `/api/conversations/:id` | | `204` |
 | GET | `/api/usage` | | totals and per-model tokens and cost |

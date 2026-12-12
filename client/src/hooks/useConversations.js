@@ -20,10 +20,17 @@ export function useConversations() {
     refresh();
   }, [refresh]);
 
-  async function create() {
-    const conversation = await api("/api/conversations", { method: "POST" });
+  // settings = { persona, modelId } chosen before the first message
+  async function create(settings) {
+    const conversation = await api("/api/conversations", { method: "POST", body: settings });
     setConversations((prev) => [conversation, ...prev]);
     return conversation;
+  }
+
+  async function update(id, changes) {
+    const updated = await api(`/api/conversations/${id}`, { method: "PATCH", body: changes });
+    setConversations((prev) => prev.map((c) => (c._id === id ? { ...c, ...updated } : c)));
+    return updated;
   }
 
   async function remove(id) {
@@ -31,5 +38,5 @@ export function useConversations() {
     setConversations((prev) => prev.filter((c) => c._id !== id));
   }
 
-  return { conversations, error, refresh, create, remove };
+  return { conversations, error, refresh, create, update, remove };
 }
