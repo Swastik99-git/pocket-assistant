@@ -1,0 +1,31 @@
+# Render "Blueprint": describes the backend service so Render can create it.
+# Free plan: sleeps after ~15 minutes without traffic; the first request after
+# that takes up to a minute to wake it.
+# Values marked sync: false are secrets: Render asks for them in its dashboard,
+# so they never appear in this file or on GitHub.
+services:
+  - type: web
+    name: pocket-assistant-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: MONGODB_URI # MongoDB Atlas M0 (free) connection string
+        sync: false
+      - key: CLIENT_ORIGIN # your Vercel URL, e.g. https://pocket-assistant.vercel.app
+        sync: false
+      # Render can't reach Ollama on your PC, so production uses Groq's free tier.
+      # Check console.groq.com for current model names.
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_API_KEY # your free Groq key
+        sync: false
+      - key: LLM_MODEL
+        value: llama-3.1-8b-instant

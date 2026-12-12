@@ -1,14 +1,14 @@
 {
   "name": "pocket-assistant-server",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "hello": "node --env-file=.env hello.js",
     "forgetful": "node --env-file=.env forgetful.js",
     "remember": "node --env-file=.env remember.js",
-    "dev": "node --env-file=.env --watch src/index.js",
-    "start": "node --env-file=.env src/index.js"
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -16,9 +16,19 @@
   "description": "Backend for Pocket Assistant",
   "type": "module",
   "dependencies": {
+    "cors": "^2.8.6",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
     "mongoose": "^9.13.4",
     "openai": "^6.49.0",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
 }

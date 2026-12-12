@@ -2,19 +2,32 @@
 // Keeping this separate from index.js lets tests import the app.
 
 import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import { env } from "./config/env.js";
 import { conversationsRouter } from "./routes/conversations.routes.js";
 import { usageRouter } from "./routes/usage.routes.js";
 import { optionsRouter } from "./routes/options.routes.js";
 import { requireClientId } from "./middleware/clientId.js";
+import { apiLimiter, chatLimiter } from "./middleware/rateLimit.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
 
+// On Render, requests arrive through a proxy. This makes req.ip the real
+// visitor's IP (needed for rate limiting) instead of the proxy's.
+app.set("trust proxy", 1);
+
+app.use(helmet()); // safe default security headers
+app.use(cors({ origin: env.CLIENT_ORIGIN })); // only our frontend may call us from a browser
 app.use(express.json({ limit: "100kb" })); // parse JSON bodies; reject huge ones
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
+app.use("/api", apiLimiter);
+app.post("/api/conversations/:id/messages", chatLimiter); // then continues to the router below
 
 app.use("/api/options", optionsRouter);
 app.use("/api/conversations", requireClientId, conversationsRouter);

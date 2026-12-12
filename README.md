@@ -8,6 +8,7 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 - **Backend:** Node.js 20, Express 5, Zod, MongoDB + Mongoose
 - **AI:** `openai` npm package against any OpenAI-compatible API (Ollama locally, `llama3.2:3b`)
 - **Frontend:** React 19, Vite, Tailwind CSS v4
+- **Security & tests:** helmet, cors, express-rate-limit, Vitest, Supertest
 
 ## Progress
 - [x] **Milestone 1:** first LLM call; tokens, `max_tokens`, `finish_reason`, non-deterministic output
@@ -17,7 +18,7 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 - [x] **Milestone 5:** conversations saved in MongoDB; sidebar; history trimmed to fit the context window
 - [x] **Milestone 6:** token and cost meter: cost per reply, per chat, and a usage dashboard (MongoDB aggregation)
 - [x] **Milestone 7:** personas (server-side system prompts + temperature) and a model picker (local Ollama, plus Groq/Gemini free tiers when a key is set)
-- [ ] Milestone 8: hardening, tests, deployment
+- [x] **Milestone 8:** security (helmet, CORS, rate limits), 26 automated tests (Vitest + Supertest, fake AI), deployment config for Render + Vercel
 
 ## Run it locally
 You need Node.js 20+, [Ollama](https://ollama.com) and MongoDB (local Community Server, or a free Atlas M0 cluster).
@@ -37,6 +38,29 @@ You need Node.js 20+, [Ollama](https://ollama.com) and MongoDB (local Community 
    npm install
    npm run dev            # http://localhost:5173
    ```
+
+## Tests
+```bash
+cd server
+npm test        # needs local MongoDB; uses its own pocket-assistant-test database
+```
+The AI is replaced by a fake in the tests, so they're fast, free and give the same result every run.
+
+## Deploy (free tiers)
+| Part | Service | Free tier notes |
+|---|---|---|
+| Database | MongoDB Atlas M0 | 512 MB. Render's free plan has no fixed IP, so allow access from `0.0.0.0/0` and use a strong password. |
+| AI | Groq | Free key, no card. Rate limited per minute and per day. |
+| Backend | Render (`render.yaml`) | Sleeps after ~15 min idle; the first request then takes up to a minute. |
+| Frontend | Vercel | Root directory `client`; set `VITE_API_URL` to the Render URL. |
+
+1. **Atlas:** create a free M0 cluster, a database user, and allow `0.0.0.0/0`. Copy the connection string.
+2. **Groq:** create a free API key at console.groq.com.
+3. **Render:** New → Blueprint → pick this repo. Fill in `MONGODB_URI`, `LLM_API_KEY` (Groq) and `CLIENT_ORIGIN` (set it after step 4, then redeploy).
+4. **Vercel:** import the repo, root directory `client`, add `VITE_API_URL` = your Render URL, deploy.
+5. Open the Vercel URL and send a message. If it fails, check the Render logs first.
+
+Secrets live only in the Render dashboard and your local `.env`, never in Git.
 
 ## API
 Every `/api/conversations` request needs an `X-Client-Id` header (a UUID the browser creates once). It keeps each browser's chats separate. It is **not** real authentication.
