@@ -15,6 +15,10 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/chat", chatRouter);
 
-// TODO (your task): a 404 handler for unknown routes goes here.
+// 404: runs only if no route above answered the request.
+// Normal middleware (3 params), so it sits BEFORE the error handler (4 params).
+app.use((req, res) => {
+  res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
+});
 
 app.use(errorHandler); // must be LAST, after all routes
