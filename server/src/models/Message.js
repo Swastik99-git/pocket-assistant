@@ -16,6 +16,11 @@ const messageSchema = new mongoose.Schema(
       inputTokens: Number,
       outputTokens: Number,
     },
+    // Saved at the time of the reply (see services/cost.service.js).
+    cost: {
+      actualUsd: Number, // what was really paid (₹0 on free models)
+      estimatedUsd: Number, // same tokens at the example paid rate
+    },
   },
   { timestamps: true }
 );

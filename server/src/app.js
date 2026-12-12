@@ -3,6 +3,7 @@
 
 import express from "express";
 import { conversationsRouter } from "./routes/conversations.routes.js";
+import { usageRouter } from "./routes/usage.routes.js";
 import { requireClientId } from "./middleware/clientId.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -15,6 +16,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/conversations", requireClientId, conversationsRouter);
+app.use("/api/usage", requireClientId, usageRouter);
 
 // 404: runs only if no route above answered the request.
 // Normal middleware (3 params), so it sits BEFORE the error handler (4 params).

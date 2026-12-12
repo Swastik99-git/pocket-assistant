@@ -15,7 +15,7 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 - [x] **Milestone 3:** Express API with Zod validation and error handling
 - [x] **Milestone 4:** streaming replies (SSE) to a React + Tailwind chat UI with a Stop button
 - [x] **Milestone 5:** conversations saved in MongoDB; sidebar; history trimmed to fit the context window
-- [ ] Milestone 6: token and cost meter
+- [x] **Milestone 6:** token and cost meter: cost per reply, per chat, and a usage dashboard (MongoDB aggregation)
 - [ ] Milestone 7: personas and model picker
 - [ ] Milestone 8: hardening, tests, deployment
 
@@ -47,6 +47,7 @@ Every `/api/conversations` request needs an `X-Client-Id` header (a UUID the bro
 | POST | `/api/conversations` | | the new conversation (`201`) |
 | GET | `/api/conversations/:id` | | conversation + `messages` |
 | DELETE | `/api/conversations/:id` | | `204` |
+| GET | `/api/usage` | | totals and per-model tokens and cost |
 | POST | `/api/conversations/:id/messages` | `{ "content": "..." }` | **SSE stream**: `delta { text }` … then `done { message, title }` or `error { error }` |
 
 Errors come back as JSON: `400` invalid input, `404` not found, `502` AI provider error, `503` AI service unreachable, `429` rate limited.

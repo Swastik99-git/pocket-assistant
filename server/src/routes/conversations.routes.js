@@ -4,6 +4,7 @@ import { Message } from "../models/Message.js";
 import { idParamSchema, sendMessageSchema } from "../schemas/conversation.schema.js";
 import { buildContext } from "../services/context.service.js";
 import { streamReply } from "../services/llm.service.js";
+import { costForReply } from "../services/cost.service.js";
 import { startSSE } from "../utils/sse.js";
 import { HttpError, toPublicError } from "../utils/publicError.js";
 
@@ -79,6 +80,11 @@ conversationsRouter.post("/:id/messages", async (req, res) => {
 
     // Save BOTH messages only after the reply succeeded (Milestone 2 review point):
     // a failed call never leaves a question without an answer in the history.
+    const usage = {
+      inputTokens: result.usage?.prompt_tokens ?? 0,
+      outputTokens: result.usage?.completion_tokens ?? 0,
+    };
+
     // insertMany keeps the array order: user first, then assistant.
     const [, assistantMessage] = await Message.insertMany([
       { conversationId: conversation._id, role: "user", content },
@@ -88,10 +94,8 @@ conversationsRouter.post("/:id/messages", async (req, res) => {
         content: result.reply,
         model: result.model,
         truncated: result.truncated,
-        usage: {
-          inputTokens: result.usage?.prompt_tokens ?? 0,
-          outputTokens: result.usage?.completion_tokens ?? 0,
-        },
+        usage,
+        cost: costForReply(result.model, usage),
       },
     ]);
 

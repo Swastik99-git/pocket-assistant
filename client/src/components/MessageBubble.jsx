@@ -1,3 +1,5 @@
+import { formatUsd } from "../utils/format.js";
+
 export default function MessageBubble({ message }) {
   const isUser = message.role === "user";
 
@@ -14,8 +16,14 @@ export default function MessageBubble({ message }) {
         {message.stopped && <p className="mt-1 text-xs text-amber-600">Stopped (not saved)</p>}
         {message.truncated && <p className="mt-1 text-xs text-amber-600">Answer was cut off (hit the length limit)</p>}
         {message.usage && (
-          <p className="mt-1 text-xs text-slate-400">
-            {message.usage.inputTokens} in · {message.usage.outputTokens} out tokens
+          <p className="mt-1 text-xs text-slate-400" title="Paid-rate estimate uses example rates from server/src/config/pricing.js">
+            {message.model && <>{message.model} · </>}
+            {message.usage.inputTokens} in · {message.usage.outputTokens} out
+            {message.cost && (
+              <>
+                {" "}· paid {formatUsd(message.cost.actualUsd)} · est. {formatUsd(message.cost.estimatedUsd)}
+              </>
+            )}
           </p>
         )}
       </div>

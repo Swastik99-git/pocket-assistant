@@ -1,4 +1,4 @@
-export default function Sidebar({ conversations, activeId, onSelect, onNew, onDelete, error }) {
+export default function Sidebar({ conversations, activeId, onSelect, onNew, onDelete, onShowUsage, showingUsage, error }) {
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
       <div className="p-3">
@@ -17,7 +17,7 @@ export default function Sidebar({ conversations, activeId, onSelect, onNew, onDe
         {conversations.map((c) => (
           <div
             key={c._id}
-            className={`group flex items-center rounded-lg ${c._id === activeId ? "bg-indigo-50" : "hover:bg-slate-100"}`}
+            className={`group flex items-center rounded-lg ${c._id === activeId && !showingUsage ? "bg-indigo-50" : "hover:bg-slate-100"}`}
           >
             <button
               onClick={() => onSelect(c._id)}
@@ -36,6 +36,15 @@ export default function Sidebar({ conversations, activeId, onSelect, onNew, onDe
           </div>
         ))}
       </nav>
+
+      <div className="border-t border-slate-200 p-3">
+        <button
+          onClick={onShowUsage}
+          className={`w-full rounded-lg px-3 py-2 text-left text-sm ${showingUsage ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-100"}`}
+        >
+          📊 Usage & cost
+        </button>
+      </div>
     </aside>
   );
 }
