@@ -1,8 +1,9 @@
 // Builds the Express app (routes + middleware) WITHOUT starting it.
-// Keeping this separate from index.js lets tests import the app later.
+// Keeping this separate from index.js lets tests import the app.
 
 import express from "express";
-import { chatRouter } from "./routes/chat.routes.js";
+import { conversationsRouter } from "./routes/conversations.routes.js";
+import { requireClientId } from "./middleware/clientId.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
@@ -13,7 +14,7 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/api/chat", chatRouter);
+app.use("/api/conversations", requireClientId, conversationsRouter);
 
 // 404: runs only if no route above answered the request.
 // Normal middleware (3 params), so it sits BEFORE the error handler (4 params).

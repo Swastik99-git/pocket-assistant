@@ -4,28 +4,19 @@
 // and we need POST (to send the message in the body). So we use fetch()
 // and read the response body piece by piece ourselves.
 
-const API_URL = import.meta.env.VITE_API_URL ?? ""; // "" = same origin (Vite proxy in dev)
-
-export class ApiError extends Error {
-  constructor(message, status, details) {
-    super(message);
-    this.status = status;
-    this.details = details;
-  }
-}
+import { API_URL, ApiError, authHeaders } from "./client.js";
 
 /**
- * @param {string} path      e.g. "/api/chat"
+ * @param {string} path      e.g. "/api/conversations/<id>/messages"
  * @param {object} body      sent as JSON
  * @param {object} options
  * @param {(event: string, data: any) => void} options.onEvent  called for each SSE message
  * @param {AbortSignal} [options.signal]  abort to stop streaming
- * @param {object} [options.headers]
  */
-export async function streamChat(path, body, { onEvent, signal, headers = {} }) {
+export async function streamChat(path, body, { onEvent, signal }) {
   const res = await fetch(API_URL + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(body),
     signal,
   });

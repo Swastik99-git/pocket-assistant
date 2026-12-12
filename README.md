@@ -5,44 +5,51 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 **Project 1 of 10** in my AI-engineering learning roadmap. Built on a ₹0 budget: a local open-source model through [Ollama](https://ollama.com), with free cloud tiers (Groq / Gemini) as an option.
 
 ## Stack
-- **Backend:** Node.js 20, Express 5, Zod
+- **Backend:** Node.js 20, Express 5, Zod, MongoDB + Mongoose
 - **AI:** `openai` npm package against any OpenAI-compatible API (Ollama locally, `llama3.2:3b`)
 - **Frontend:** React 19, Vite, Tailwind CSS v4
-- **Coming next:** MongoDB Atlas
 
 ## Progress
 - [x] **Milestone 1:** first LLM call; tokens, `max_tokens`, `finish_reason`, non-deterministic output
 - [x] **Milestone 2:** statelessness; conversation memory by resending history; context window
-- [x] **Milestone 3:** Express API `POST /api/chat` with Zod validation and error handling
+- [x] **Milestone 3:** Express API with Zod validation and error handling
 - [x] **Milestone 4:** streaming replies (SSE) to a React + Tailwind chat UI with a Stop button
-- [ ] Milestone 5: conversations in MongoDB
+- [x] **Milestone 5:** conversations saved in MongoDB; sidebar; history trimmed to fit the context window
 - [ ] Milestone 6: token and cost meter
 - [ ] Milestone 7: personas and model picker
 - [ ] Milestone 8: hardening, tests, deployment
 
 ## Run it locally
-1. Install [Ollama](https://ollama.com) and pull a model: `ollama pull llama3.2:3b`
-2. Set up the server:
+You need Node.js 20+, [Ollama](https://ollama.com) and MongoDB (local Community Server, or a free Atlas M0 cluster).
+
+1. Pull a model: `ollama pull llama3.2:3b`
+2. Start the server:
    ```bash
    cd server
    npm install
-   cp .env.example .env   # the Ollama settings work as-is
-   npm run dev
+   cp .env.example .env   # works as-is for Ollama + local MongoDB
+   npm run dev            # http://localhost:5000
    ```
-3. Test it:
+3. Start the client (second terminal):
    ```bash
-   curl -X POST http://localhost:5000/api/chat \
-     -H "Content-Type: application/json" \
-     -d '{"messages":[{"role":"user","content":"Hello!"}]}'
+   cd client
+   npm install
+   npm run dev            # http://localhost:5173
    ```
 
 ## API
+Every `/api/conversations` request needs an `X-Client-Id` header (a UUID the browser creates once). It keeps each browser's chats separate. It is **not** real authentication.
+
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/health` | | `{ "status": "ok" }` |
-| POST | `/api/chat` | `{ "messages": [{ "role": "user" \| "assistant", "content": "..." }] }` | `{ "reply", "truncated", "usage", "model" }` |
+| GET | `/api/conversations` | | `[{ _id, title, updatedAt }]` |
+| POST | `/api/conversations` | | the new conversation (`201`) |
+| GET | `/api/conversations/:id` | | conversation + `messages` |
+| DELETE | `/api/conversations/:id` | | `204` |
+| POST | `/api/conversations/:id/messages` | `{ "content": "..." }` | **SSE stream**: `delta { text }` … then `done { message, title }` or `error { error }` |
 
-Errors come back as JSON: `400` invalid input, `502` AI provider error, `503` AI service unreachable, `429` rate limited.
+Errors come back as JSON: `400` invalid input, `404` not found, `502` AI provider error, `503` AI service unreachable, `429` rate limited.
 
 ## Learning scripts (`server/`)
 - `npm run hello`: a single LLM call (Milestone 1)

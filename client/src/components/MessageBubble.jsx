@@ -11,13 +11,11 @@ export default function MessageBubble({ message }) {
         {message.content || (message.pending && <span className="animate-pulse text-slate-400">Thinking…</span>)}
         {message.pending && message.content && <span className="ml-0.5 animate-pulse">▍</span>}
 
-        {message.stopped && <p className="mt-1 text-xs text-amber-600">Stopped</p>}
-        {message.meta?.truncated && (
-          <p className="mt-1 text-xs text-amber-600">Answer was cut off (hit the length limit)</p>
-        )}
-        {message.meta?.usage && (
+        {message.stopped && <p className="mt-1 text-xs text-amber-600">Stopped (not saved)</p>}
+        {message.truncated && <p className="mt-1 text-xs text-amber-600">Answer was cut off (hit the length limit)</p>}
+        {message.usage && (
           <p className="mt-1 text-xs text-slate-400">
-            {message.meta.usage.prompt_tokens} in · {message.meta.usage.completion_tokens} out tokens
+            {message.usage.inputTokens} in · {message.usage.outputTokens} out tokens
           </p>
         )}
       </div>

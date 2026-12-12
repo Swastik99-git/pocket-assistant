@@ -9,6 +9,7 @@ const envSchema = z.object({
   LLM_BASE_URL: z.string().url(),
   LLM_API_KEY: z.string().min(1),
   LLM_MODEL: z.string().min(1),
+  MONGODB_URI: z.string().startsWith("mongodb", "must be a MongoDB connection string"),
 });
 
 const result = envSchema.safeParse(process.env);
