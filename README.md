@@ -7,13 +7,14 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 ## Stack
 - **Backend:** Node.js 20, Express 5, Zod
 - **AI:** `openai` npm package against any OpenAI-compatible API (Ollama locally, `llama3.2:3b`)
-- **Coming next:** React + Tailwind frontend, streaming (SSE), MongoDB Atlas
+- **Frontend:** React 19, Vite, Tailwind CSS v4
+- **Coming next:** MongoDB Atlas
 
 ## Progress
 - [x] **Milestone 1:** first LLM call; tokens, `max_tokens`, `finish_reason`, non-deterministic output
 - [x] **Milestone 2:** statelessness; conversation memory by resending history; context window
 - [x] **Milestone 3:** Express API `POST /api/chat` with Zod validation and error handling
-- [ ] Milestone 4: streaming responses to a React UI
+- [x] **Milestone 4:** streaming replies (SSE) to a React + Tailwind chat UI with a Stop button
 - [ ] Milestone 5: conversations in MongoDB
 - [ ] Milestone 6: token and cost meter
 - [ ] Milestone 7: personas and model picker
