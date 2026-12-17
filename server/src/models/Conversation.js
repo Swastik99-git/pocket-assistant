@@ -8,7 +8,7 @@ const conversationSchema = new mongoose.Schema(
     clientId: { type: String, required: true, index: true },
     title: { type: String, default: "New chat", maxlength: 80 },
     persona: { type: String, enum: PERSONA_IDS, default: DEFAULT_PERSONA },
-    modelId: { type: String, default: DEFAULT_MODEL_ID }, // e.g. "groq:llama-3.3-70b-versatile" (config/models.js)
+    modelId: { type: String, default: DEFAULT_MODEL_ID }, // e.g. "groq:qwen/qwen3.8-27b" (config/models.js)
   },
   { timestamps: true } // adds createdAt + updatedAt automatically
 );

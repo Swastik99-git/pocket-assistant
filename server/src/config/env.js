@@ -40,7 +40,7 @@ const envSchema = z.object({
 
   // Optional free cloud providers. Leave the key empty to hide them.
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODELS: commaList(["llama-3.3-70b-versatile"]),
+  GROQ_MODELS: commaList(["qwen/qwen3.8-27b"]),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODELS: commaList(["gemini-2.5-flash"]),
 });

@@ -13,11 +13,11 @@ describe("env list variables", () => {
   it("uses an ARRAY default when the variable is missing", async () => {
     const env = await loadEnv({});
     expect(env.CLIENT_ORIGIN).toEqual(["http://localhost:5173"]);
-    expect(env.GROQ_MODELS).toEqual(["llama-3.3-70b-versatile"]);
+    expect(env.GROQ_MODELS).toEqual(["qwen/qwen3.8-27b"]);
   });
 
   it("uses the default when the variable is empty (GROQ_MODELS= in .env)", async () => {
-    expect((await loadEnv({ GROQ_MODELS: "" })).GROQ_MODELS).toEqual(["llama-3.3-70b-versatile"]);
+    expect((await loadEnv({ GROQ_MODELS: "" })).GROQ_MODELS).toEqual(["qwen/qwen3.8-27b"]);
   });
 
   it("splits comma-separated values and trims spaces", async () => {

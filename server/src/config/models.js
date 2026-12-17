@@ -6,10 +6,19 @@
 
 import { env } from "./env.js";
 
+// The default provider is Ollama on your PC, but in production (Render) it
+// points at Groq, so name it after its URL instead of assuming "local".
+function defaultLabel(baseURL) {
+  if (/localhost|127\.0\.0\.1/.test(baseURL)) return "Local (Ollama)";
+  if (baseURL.includes("groq.com")) return "Groq (free tier)";
+  if (baseURL.includes("googleapis.com")) return "Gemini (free tier)";
+  return "Default";
+}
+
 const providers = [
   {
     id: "default",
-    label: "Local (Ollama)",
+    label: defaultLabel(env.LLM_BASE_URL),
     baseURL: env.LLM_BASE_URL,
     apiKey: env.LLM_API_KEY,
     models: [env.LLM_MODEL],
@@ -30,7 +39,7 @@ const providers = [
   },
 ].filter(Boolean);
 
-// One flat list: [{ id: "groq:llama-3.3-70b-versatile", model, provider, label }]
+// One flat list: [{ id: "groq:qwen/qwen3.8-27b", model, provider, label }]
 export const MODELS = providers.flatMap((p) =>
   p.models.map((model) => ({
     id: `${p.id}:${model}`,
