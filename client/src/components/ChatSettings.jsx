@@ -45,7 +45,7 @@ export default function ChatSettings({ options, persona, modelId, personaLocked,
       </label>
 
       {current && <span className="text-xs text-slate-400">{current.description}</span>}
-      {options.models.length === 1 && (
+      {import.meta.env.DEV && options.models.length === 1 && ( // a setup tip for developers only, never shown on the live site
         <span className="text-xs text-slate-400">Add a free GROQ_API_KEY in server/.env to compare cloud models.</span>
       )}
     </div>

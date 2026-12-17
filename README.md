@@ -4,6 +4,8 @@ A streaming AI chat assistant with saved conversations and a token/cost meter, b
 
 **Project 1 of 10** in my AI-engineering learning roadmap. Built on a ₹0 budget: a local open-source model through [Ollama](https://ollama.com), with free cloud tiers (Groq / Gemini) as an option.
 
+**Live demo:** https://pocket-assistant1.vercel.app (frontend on Vercel, API on Render, database on MongoDB Atlas, AI on Groq, all free tiers). The API sleeps after ~15 minutes idle, so the first message can take up to a minute.
+
 ## Stack
 - **Backend:** Node.js 20, Express 5, Zod, MongoDB + Mongoose
 - **AI:** `openai` npm package against any OpenAI-compatible API (Ollama locally, `llama3.2:3b`)
